@@ -2,7 +2,7 @@
 Django settings for the "accounts MVP" school project.
 
 Kept intentionally small. See the Django docs for every setting:
-https://docs.djangoproject.com/en/4.2/ref/settings/
+https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 import os

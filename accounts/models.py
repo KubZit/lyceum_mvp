@@ -3,7 +3,7 @@
 We use a custom user model so that the e-mail address is the login
 identifier (no separate username), matching the project's data model.
 Django strongly recommends setting a custom user model at the start of a
-project: https://docs.djangoproject.com/en/4.2/topics/auth/customizing/
+project: https://docs.djangoproject.com/en/5.2/topics/auth/customizing/
 """
 
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin

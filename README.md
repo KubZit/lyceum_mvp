@@ -23,8 +23,8 @@ algorithm-complexity (unbounded list) attacks.
 
 ## Tech stack
 
-- Python 3.8+ and **Django 4.2 LTS** (4.2 is the last Django that supports
-  Python 3.8; on Python 3.10+ you can use a newer Django).
+- Python 3.12 (3.10–3.13 all work) and **Django 5.2 LTS** (supported until
+  April 2028).
 - **SQLite** — a single file, zero configuration.
 - Bootstrap 5.3 via CDN for styling only.
 
