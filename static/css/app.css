@@ -1,0 +1,11 @@
+/* A few small tweaks on top of Bootstrap. Mobile-first: these apply at all
+   widths and Bootstrap's grid handles the rest. */
+
+.navbar-brand { font-weight: 600; }
+
+/* Make the whole card lift slightly on hover (desktop nicety). */
+.card { transition: box-shadow .15s ease-in-out; }
+.card:hover { box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .1) !important; }
+
+/* The logout button sits inside a <form>; strip link styling. */
+.navbar .btn-link.nav-link { text-decoration: none; }

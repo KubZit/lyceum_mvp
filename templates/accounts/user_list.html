@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Uživatelé{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Uživatelé</h1>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+  {% for u in users %}
+    <div class="col">
+      <div class="card h-100 shadow-sm {% if u.is_deleted %}border-danger opacity-75{% endif %}">
+        <div class="card-body">
+          <h2 class="h6 card-title mb-1">{{ u.full_name }}</h2>
+          <p class="card-text small text-body-secondary mb-2">{{ u.email }}</p>
+          <span class="badge {% if u.is_admin %}text-bg-primary{% else %}text-bg-secondary{% endif %}">
+            {{ u.get_role_display }}
+          </span>
+          {% if u.is_deleted %}<span class="badge text-bg-danger">smazán</span>{% endif %}
+          <p class="card-text small text-body-secondary mt-2 mb-0">
+            Naposledy viděn:
+            {% if u.last_seen_at %}{{ u.last_seen_at|date:"j. n. Y H:i" }}{% else %}nikdy{% endif %}
+          </p>
+        </div>
+        {# Admin-only actions. The button is hidden for normal users for UX, #}
+        {# but the REAL protection is the server-side check in the view.    #}
+        {% if user.is_admin and u != user %}
+          <div class="card-footer bg-transparent">
+            {% if u.is_deleted %}
+              <form action="{% url 'user_restore' u.pk %}" method="post">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-success w-100">Obnovit</button>
+              </form>
+            {% else %}
+              <form action="{% url 'user_delete' u.pk %}" method="post"
+                    onsubmit="return confirm('Opravdu smazat uživatele {{ u.email }}?');">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-danger w-100">Smazat</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-body-secondary">Žádní uživatelé.</p>
+  {% endfor %}
+</div>
+{% endblock %}
