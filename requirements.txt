@@ -1,3 +1,7 @@
 Django>=5.2,<5.3
 asgiref>=3.8
 sqlparse>=0.5
+
+# Production serving
+gunicorn>=21.2          # WSGI server behind nginx
+whitenoise>=6.6         # serves static files from gunicorn

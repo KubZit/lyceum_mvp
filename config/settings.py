@@ -24,6 +24,28 @@ DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
+# Running behind nginx, which terminates TLS and sets this header. It lets
+# Django know the original request was HTTPS (for secure cookies, redirects…).
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# CSRF needs to trust the HTTPS origin(s) we are served on. Default: derive
+# "https://<host>" from ALLOWED_HOSTS; override with DJANGO_CSRF_TRUSTED_ORIGINS.
+_csrf = os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").strip()
+if _csrf:
+    CSRF_TRUSTED_ORIGINS = _csrf.split(",")
+else:
+    CSRF_TRUSTED_ORIGINS = [
+        "https://" + h.strip()
+        for h in ALLOWED_HOSTS
+        if h.strip() not in ("localhost", "127.0.0.1", "*")
+    ]
+
+# In production (DEBUG off) only send cookies over HTTPS. nginx already adds
+# HSTS (see ssl-options.conf), so we don't set HSTS here to avoid duplicates.
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -39,6 +61,9 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # WhiteNoise serves collected static files directly from gunicorn in
+    # production, so nginx needs no /static/ block. No-op under runserver.
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -111,6 +136,8 @@ USE_TZ = True
 # Static files
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+# `collectstatic` gathers everything here; WhiteNoise serves it in production.
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

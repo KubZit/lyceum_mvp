@@ -1,0 +1,38 @@
+# account.cajk.org -> Django (gunicorn) on 127.0.0.1:8017
+# Install: symlink into /opt/nginx/conf/sites-enabled/ then `nginx -t && reload`.
+# Mirrors the existing mTLS vhosts (e.g. 013-cztest.doklady.org).
+
+server {
+    listen       127.0.0.1:443 ssl;
+    listen       [::1]:443 ssl;
+    server_name  account.cajk.org;
+
+    ssl_certificate      /root/.acme.sh/account.cajk.org_ecc/fullchain.cer;
+    ssl_certificate_key  /root/.acme.sh/account.cajk.org_ecc/account.cajk.org.key;
+
+    # Mutual TLS — a valid client certificate from the cajk CA is required.
+    ssl_client_certificate /etc/ssl/certs/ca-cajk.crt;
+    ssl_verify_client on;
+
+    include /opt/nginx/conf/ssl-options.conf;
+
+    access_log logs/account.cajk.org-access.log  main;
+    error_log  logs/account.cajk.org-error.log;
+
+    client_max_body_size 5M;
+
+    location / {
+        proxy_pass http://127.0.0.1:8017;
+        proxy_http_version 1.1;
+        proxy_set_header Host               $host;
+        proxy_set_header X-Real-IP          $remote_addr;
+        proxy_set_header X-Forwarded-For    $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto  https;
+        proxy_read_timeout 60s;
+
+        # Optional: expose the verified client-cert identity to Django, e.g.
+        # to show "logged in via certificate <CN>". nginx already enforced it.
+        # proxy_set_header X-Client-Verify  $ssl_client_verify;
+        # proxy_set_header X-Client-DN      $ssl_client_s_dn;
+    }
+}
