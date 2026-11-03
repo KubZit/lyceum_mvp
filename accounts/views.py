@@ -3,8 +3,9 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.crypto import get_random_string
 
-from .forms import ProfileForm, RegisterForm
+from .forms import AdminUserCreateForm, ProfileForm, RegisterForm
 from .models import User
 
 
@@ -80,3 +81,34 @@ def user_restore(request, pk):
     user.restore()
     messages.success(request, f"Uživatel {user.email} byl obnoven.")
     return redirect("user_list")
+
+
+@login_required
+def user_create(request):
+    """Admin-only: create an account for a student (or another admin)."""
+    _require_admin(request)  # blocks non-admins on GET and POST
+    if request.method == "POST":
+        form = AdminUserCreateForm(request.POST)
+        if form.is_valid():
+            typed = form.cleaned_data.get("password")
+            password = typed or get_random_string(12)
+            user = User.objects.create_user(
+                email=form.cleaned_data["email"],
+                password=password,
+                first_name=form.cleaned_data["first_name"],
+                last_name=form.cleaned_data["last_name"],
+                role=form.cleaned_data["role"],
+            )
+            if typed:
+                messages.success(request, f"Účet {user.email} byl vytvořen.")
+            else:
+                # Shown once so the admin can hand the password to the student.
+                messages.success(
+                    request,
+                    f"Účet {user.email} vytvořen. Vygenerované heslo: {password}",
+                )
+            return redirect("user_list")
+    else:
+        form = AdminUserCreateForm()
+    return render(request, "accounts/user_form.html",
+                  {"form": form, "title": "Nový uživatel"})

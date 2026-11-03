@@ -20,6 +20,7 @@ urlpatterns = [
 
     path("profil/", views.profile, name="profile"),
     path("uzivatele/", views.user_list, name="user_list"),
+    path("uzivatele/novy/", views.user_create, name="user_create"),
     path("uzivatele/<int:pk>/smazat/", views.user_delete, name="user_delete"),
     path("uzivatele/<int:pk>/obnovit/", views.user_restore, name="user_restore"),
 ]

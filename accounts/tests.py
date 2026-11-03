@@ -72,3 +72,59 @@ class UserDeletePermissionTests(TestCase):
         self.client.post(reverse("user_delete", args=[self.admin.pk]))
         self.admin.refresh_from_db()
         self.assertFalse(self.admin.is_deleted)
+
+
+class AdminUserCreateTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser("admin@example.com", "Heslo1234!")
+        self.normal = User.objects.create_user("u@example.com", "Heslo1234!")
+
+    def test_non_admin_cannot_open_or_post(self):
+        self.client.force_login(self.normal)
+        self.assertEqual(self.client.get(reverse("user_create")).status_code, 403)
+        resp = self.client.post(reverse("user_create"), {
+            "email": "new@example.com", "first_name": "N", "last_name": "N",
+            "role": "user", "password": "Heslo1234!",
+        })
+        self.assertEqual(resp.status_code, 403)
+        self.assertFalse(User.objects.filter(email="new@example.com").exists())
+
+    def test_admin_creates_student_who_can_log_in(self):
+        self.client.force_login(self.admin)
+        resp = self.client.post(reverse("user_create"), {
+            "email": "student@example.com", "first_name": "Žák", "last_name": "Nový",
+            "role": "user", "password": "SilneHeslo123",
+        })
+        self.assertRedirects(resp, reverse("user_list"))
+        student = User.objects.get(email="student@example.com")
+        self.assertEqual(student.role, "user")
+        self.assertTrue(student.check_password("SilneHeslo123"))
+
+    def test_blank_password_is_generated(self):
+        self.client.force_login(self.admin)
+        resp = self.client.post(reverse("user_create"), {
+            "email": "gen@example.com", "first_name": "G", "last_name": "G",
+            "role": "user", "password": "",
+        }, follow=True)
+        student = User.objects.get(email="gen@example.com")
+        self.assertTrue(student.has_usable_password())
+        # The generated password is surfaced to the admin once.
+        self.assertContains(resp, "Vygenerované heslo")
+
+    def test_weak_typed_password_is_rejected(self):
+        self.client.force_login(self.admin)
+        resp = self.client.post(reverse("user_create"), {
+            "email": "weak@example.com", "first_name": "W", "last_name": "W",
+            "role": "user", "password": "123",
+        })
+        self.assertEqual(resp.status_code, 200)  # form redisplayed with errors
+        self.assertFalse(User.objects.filter(email="weak@example.com").exists())
+
+    def test_duplicate_email_rejected(self):
+        self.client.force_login(self.admin)
+        resp = self.client.post(reverse("user_create"), {
+            "email": "u@example.com", "first_name": "X", "last_name": "X",
+            "role": "user", "password": "SilneHeslo123",
+        })
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(User.objects.filter(email="u@example.com").count(), 1)

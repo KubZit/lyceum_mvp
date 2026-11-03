@@ -1,7 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Uživatelé{% endblock %}
 {% block content %}
-<h1 class="h4 mb-3">Uživatelé</h1>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Uživatelé</h1>
+  {% if user.is_admin %}
+    <a href="{% url 'user_create' %}" class="btn btn-primary btn-sm">+ Nový uživatel</a>
+  {% endif %}
+</div>
 
 <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
   {% for u in users %}
