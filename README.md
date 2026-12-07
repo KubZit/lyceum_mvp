@@ -90,8 +90,8 @@ app/
 | `is_active`    | bool      | login blocked while soft-deleted       |
 | `date_joined`  | datetime  |                                        |
 
-**Book** (`books.Book`): `title`, `author`, `year`, `owner` (FK → User),
-`created_at`.
+**Book** (`books.Book`): `title`, `author`, `isbn`, `publisher`, `year`,
+`owner` (FK → User), `created_at`.
 
 ## Tests
 

@@ -11,6 +11,14 @@ class Book(models.Model):
 
     title = models.CharField("název", max_length=200)
     author = models.CharField("autor", max_length=200)
+    isbn = models.CharField(
+        "ISBN",
+        max_length=17,
+        blank=True,
+        default="",
+        help_text="ISBN-10 nebo ISBN-13; pomlčky jsou povolené.",
+    )
+    publisher = models.CharField("Publisher", max_length=200, blank=True, default="")
     year = models.PositiveIntegerField("rok vydání", null=True, blank=True)
 
     owner = models.ForeignKey(

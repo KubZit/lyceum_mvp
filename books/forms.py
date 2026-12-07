@@ -6,7 +6,7 @@ from .models import Book
 class BookForm(forms.ModelForm):
     class Meta:
         model = Book
-        fields = ["title", "author", "year"]
+        fields = ["title", "author", "isbn", "publisher", "year"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

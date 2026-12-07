@@ -15,6 +15,8 @@
         <div class="card-body">
           <h2 class="h6 card-title">{{ book.title }}</h2>
           <p class="card-text mb-1">{{ book.author }}</p>
+          {% if book.isbn %}<p class="card-text small mb-1">ISBN: {{ book.isbn }}</p>{% endif %}
+          {% if book.publisher %}<p class="card-text small mb-1">Publisher: {{ book.publisher }}</p>{% endif %}
           <p class="card-text small text-body-secondary">
             {% if book.year %}{{ book.year }} · {% endif %}přidal {{ book.owner.full_name }}
           </p>
